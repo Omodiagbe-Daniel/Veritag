@@ -11,6 +11,7 @@ import {
   SerialSearchBar,
   type SearchSuggestionItem,
 } from "@/components/SerialSearchBar";
+import { WalletSelectModal } from "@/components/WalletSelectModal";
 import { getFileDownloadUrl, PUBLIC_CONFIG } from "@/lib/stellar";
 import { useI18n } from "@/lib/i18n";
 import { useWallet } from "@/lib/wallet-context";
@@ -37,6 +38,7 @@ export default function ServiceCenterPage() {
   const [activeClaim, setActiveClaim] = useState<ServiceClaimItem | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [walletModalOpen, setWalletModalOpen] = useState(false);
 
   const loadServiceClaims = useCallback(async (address: string, token: string) => {
     try {
@@ -219,13 +221,23 @@ export default function ServiceCenterPage() {
           <p className="text-sm text-slate-600">{t("service.queueSubtitle")}</p>
         </div>
         {!session && (
-          <button
-            type="button"
-            onClick={() => void connectRoleKeypair("service")}
-            className="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500"
-          >
-            {t("service.connectSigner")}
-          </button>
+        {!session && (
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setWalletModalOpen(true)}
+              className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+            >
+              Connect Wallet
+            </button>
+            <button
+              type="button"
+              onClick={() => void connectRoleKeypair("service")}
+              className="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500"
+            >
+              {t("service.connectSigner")}
+            </button>
+          </div>
         )}
       </div>
 
@@ -344,6 +356,11 @@ export default function ServiceCenterPage() {
           onResolve={handleResolve}
         />
       )}
+
+      <WalletSelectModal
+        open={walletModalOpen}
+        onClose={() => setWalletModalOpen(false)}
+      />
     </div>
   );
 }
